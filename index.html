@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tristan Gélinas — Apps, jeux &amp; IA</title>
 <meta name="description" content="Je bâtis des apps, des jeux et des outils IA — de l'idée au lancement. Heronyx, NeuraCraft, mon jeu vidéo et La Grande Sieste.">
-<meta name="theme-color" content="#070908">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070908" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tristan Gélinas — Apps, jeux & IA">
 <meta property="og:description" content="Heronyx, NeuraCraft, mon jeu vidéo et La Grande Sieste : tous mes projets au même endroit.">
@@ -17,7 +19,7 @@
 
 <script>
 /* ==========================================================================
-   ✏️  TES LIENS — C'EST LA SEULE PARTIE À MODIFIER
+   ✏️  TES LIENS ET RÉGLAGES — C'EST LA SEULE PARTIE À MODIFIER
    --------------------------------------------------------------------------
    • Colle ton lien entre les guillemets "".
    • Laisse "" vide si tu n'as pas encore le lien :
@@ -41,77 +43,134 @@ const LIENS = {
 
   pseudo:        ""                         // ton @ sans le @, ex. tristangelinas
 };
+
+const REGLAGES = {
+  theme:        "auto",   // "auto" = suit le téléphone du visiteur · "sombre" · "clair"
+  boutonTheme:  true      // true = bouton ☀️/🌙 en haut à droite · false = caché
+};
+
+/* Applique le thème avant l'affichage (évite un flash de couleur). */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("theme"); } catch (e) {}
+  if (t !== "clair" && t !== "sombre") t = (REGLAGES.theme === "clair" || REGLAGES.theme === "sombre") ? REGLAGES.theme : null;
+  if (t) document.documentElement.setAttribute("data-theme", t);
+})();
 </script>
 
 <style>
+/* Palette 1 — Émeraude & noir (thème sombre) */
 :root{
-  --vert:#17A65B; --vert-clair:#5CCB8E; --noir:#070908; --carte:#111613;
-  --bord:#1E2A22; --texte:#F2F5F3; --texte-2:#A9B8AE; --texte-3:#7E9486;
+  --fond:#070908; --carte:#111613; --bord:#1E2A22; --bord-survol:#2F4A39;
+  --texte:#F2F5F3; --texte-2:#A9B8AE; --texte-3:#7E9486;
+  --accent:#17A65B; --sur-accent:#06120B;
+  --vedette:#17A65B; --sur-vedette:#06120B; --vedette-desc:#072012;
+  --badge-fond:#163222; --badge-texte:#5CCB8E;
+  --vignette:#0B130E; --vignette-bord:#1A2620; --avatar:#13201A;
+  --reseau-fond:#0F1411; --reseau-icone:#E8EEEA;
   --serif:'Fraunces',Georgia,'Times New Roman',serif;
   --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
+/* Palette 5 — Crème & vert sapin (thème clair) */
+:root[data-theme="clair"]{
+  --fond:#F3EFE6; --carte:#FBF9F4; --bord:#E2DCCE; --bord-survol:#CFC6B3;
+  --texte:#14211A; --texte-2:#55605A; --texte-3:#5E6862;
+  --accent:#0F5132; --sur-accent:#F3EFE6;
+  --vedette:#0F3D2A; --sur-vedette:#F3EFE6; --vedette-desc:#B8CDBF;
+  --badge-fond:#E1ECE3; --badge-texte:#0F5132;
+  --vignette:#ECF1EA; --vignette-bord:#E2DCCE; --avatar:#ECF1EA;
+  --reseau-fond:#FBF9F4; --reseau-icone:#14211A;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="sombre"]){
+    --fond:#F3EFE6; --carte:#FBF9F4; --bord:#E2DCCE; --bord-survol:#CFC6B3;
+    --texte:#14211A; --texte-2:#55605A; --texte-3:#5E6862;
+    --accent:#0F5132; --sur-accent:#F3EFE6;
+    --vedette:#0F3D2A; --sur-vedette:#F3EFE6; --vedette-desc:#B8CDBF;
+    --badge-fond:#E1ECE3; --badge-texte:#0F5132;
+    --vignette:#ECF1EA; --vignette-bord:#E2DCCE; --avatar:#ECF1EA;
+    --reseau-fond:#FBF9F4; --reseau-icone:#14211A;
+  }
+}
+
 *{box-sizing:border-box}
-html{background:var(--noir);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;background:var(--noir);color:var(--texte);font-family:var(--sans);
-  display:flex;justify-content:center;padding:56px 20px 40px;padding-top:max(56px,env(safe-area-inset-top));}
+html{background:var(--fond);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--fond);color:var(--texte);font-family:var(--sans);
+  display:flex;justify-content:center;padding:56px 20px 40px;padding-top:max(56px,env(safe-area-inset-top));
+  transition:background-color .25s ease,color .25s ease}
 .colonne{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
 a{color:inherit;text-decoration:none}
-a:focus-visible{outline:2px solid var(--vert);outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Bouton de thème */
+.theme{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--bord);background:var(--reseau-fond);color:var(--reseau-icone);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0;z-index:5}
+.theme svg{width:20px;height:20px}
+.theme .lune{display:none}
+.theme[data-mode="clair"] .soleil{display:none}
+.theme[data-mode="clair"] .lune{display:block}
 
 /* En-tête */
 .entete{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-bottom:18px}
-.anneau{padding:4px;border-radius:50%;border:2px solid var(--vert)}
-.avatar{position:relative;width:104px;height:104px;border-radius:50%;background:#13201A;overflow:hidden;
+.anneau{padding:4px;border-radius:50%;border:2px solid var(--accent)}
+.avatar{position:relative;width:104px;height:104px;border-radius:50%;background:var(--avatar);overflow:hidden;
   display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;
-  font-size:38px;color:var(--vert)}
+  font-size:38px;color:var(--accent)}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 h1{margin:4px 0 0;font-family:var(--serif);font-weight:500;font-size:40px;line-height:1.08;letter-spacing:-.01em}
-h1 em{color:var(--vert)}
+h1 em{color:var(--accent)}
 .accroche{margin:0;max-width:360px;font-size:16px;line-height:1.5;color:var(--texte-2)}
 .reseaux{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;justify-content:center}
-.reseaux a{width:44px;height:44px;border-radius:50%;border:1px solid var(--bord);background:#0F1411;
-  color:#E8EEEA;display:flex;align-items:center;justify-content:center;transition:border-color .18s ease,color .18s ease}
-.reseaux a:hover{border-color:var(--vert);color:var(--vert)}
+.reseaux a{width:44px;height:44px;border-radius:50%;border:1px solid var(--bord);background:var(--reseau-fond);
+  color:var(--reseau-icone);display:flex;align-items:center;justify-content:center;transition:border-color .18s ease,color .18s ease}
+.reseaux a:hover{border-color:var(--accent);color:var(--accent)}
 .reseaux svg{width:20px;height:20px}
 
 /* Cartes */
 .carte{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;background:var(--carte);
   border:1px solid var(--bord);transition:transform .18s ease,border-color .18s ease}
-a.carte:hover{transform:translateY(-2px);border-color:#2F4A39}
-.vignette{width:64px;height:64px;flex-shrink:0;border-radius:16px;background:#0B130E;border:1px solid #1A2620;
-  display:flex;align-items:center;justify-content:center;color:var(--vert)}
+a.carte:hover{transform:translateY(-2px);border-color:var(--bord-survol)}
+.vignette{width:64px;height:64px;flex-shrink:0;border-radius:16px;background:var(--vignette);border:1px solid var(--vignette-bord);
+  display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .texte{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.badge{padding:5px 10px;border-radius:999px;background:#163222;color:var(--vert-clair);font-size:11px;
+.badge{padding:5px 10px;border-radius:999px;background:var(--badge-fond);color:var(--badge-texte);font-size:11px;
   font-weight:600;letter-spacing:.12em}
 .titre{font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.15}
 .desc{font-size:14.5px;line-height:1.45;color:var(--texte-2)}
-.fleche{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:var(--vert);color:#06120B;display:flex;
+.fleche{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:var(--accent);color:var(--sur-accent);display:flex;
   align-items:center;justify-content:center}
 .fleche svg{width:20px;height:20px}
 .carte.inactive .fleche{display:none}
 
-/* Carte vedette (verte) */
-.vedette{background:var(--vert);border-color:var(--vert);color:#06120B;padding:22px 18px;border-radius:26px}
-a.vedette:hover{border-color:var(--vert)}
-.vedette .vignette{background:var(--noir);border-color:var(--noir)}
-.vedette .badge{background:#06120B;color:var(--vert)}
+/* Carte vedette */
+.vedette{background:var(--vedette);border-color:var(--vedette);color:var(--sur-vedette);padding:22px 18px;border-radius:26px}
+a.vedette:hover{border-color:var(--vedette)}
+.vedette .vignette{background:var(--sur-vedette);border-color:var(--sur-vedette);color:var(--vedette)}
+.vedette .badge{background:var(--sur-vedette);color:var(--vedette)}
 .vedette .titre{font-size:28px;font-weight:600;line-height:1.08}
-.vedette .desc{color:#072012}
-.vedette .fleche{background:#06120B;color:var(--vert)}
+.vedette .desc{color:var(--vedette-desc)}
+.vedette .fleche{background:var(--sur-vedette);color:var(--vedette)}
 
 /* Carte contact */
-.contact{background:var(--noir);border-color:#2A3A30}
-.contact .fleche{background:transparent;border:1px solid var(--vert);color:var(--vert)}
+.contact{background:var(--fond);border-color:var(--bord)}
+.contact .fleche{background:transparent;border:1px solid var(--accent);color:var(--accent)}
 
 .section{margin:26px 0 6px;text-align:center;font-size:12px;font-weight:600;letter-spacing:.22em;color:var(--texte-3)}
 footer{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--texte-3)}
-footer a{color:var(--vert);font-weight:500}
+footer a{color:var(--accent);font-weight:500}
 
 @media (max-width:360px){ h1{font-size:34px} .vignette{width:52px;height:52px} .vignette svg{transform:scale(.82)} }
-@media (prefers-reduced-motion:reduce){ .carte,.reseaux a{transition:none} a.carte:hover{transform:none} }
+@media (prefers-reduced-motion:reduce){ body,.carte,.reseaux a{transition:none} a.carte:hover{transform:none} }
 </style>
 </head>
 <body>
+
+<button class="theme" id="theme" type="button" aria-label="Changer de thème">
+  <svg class="soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+  <svg class="lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+</button>
+
 <main class="colonne">
 
   <header class="entete">
@@ -143,7 +202,7 @@ footer a{color:var(--vert);font-weight:500}
   <p class="section">MES PROJETS</p>
 
   <a class="carte" data-lien="neuracraft" href="#">
-    <div class="vignette"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17 21l15 11M17 43l15-11M32 32l15-13M32 32l15 13M17 21v22M47 19v26"/><circle cx="17" cy="21" r="3.5" fill="#0B130E"/><circle cx="17" cy="43" r="3.5" fill="#0B130E"/><circle cx="32" cy="32" r="5" fill="currentColor"/><circle cx="47" cy="19" r="3.5" fill="#0B130E"/><circle cx="47" cy="45" r="3.5" fill="#0B130E"/></svg></div>
+    <div class="vignette"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17 21l15 11M17 43l15-11M32 32l15-13M32 32l15 13M17 21v22M47 19v26"/><circle cx="17" cy="21" r="3.5" style="fill:var(--vignette)"/><circle cx="17" cy="43" r="3.5" style="fill:var(--vignette)"/><circle cx="32" cy="32" r="5" fill="currentColor"/><circle cx="47" cy="19" r="3.5" style="fill:var(--vignette)"/><circle cx="47" cy="45" r="3.5" style="fill:var(--vignette)"/></svg></div>
     <div class="texte">
       <span class="badge">SERVICES IA</span>
       <span class="titre">NeuraCraft</span>
@@ -193,8 +252,10 @@ footer a{color:var(--vert);font-weight:500}
 <script>
 (function () {
   var L = typeof LIENS === "object" ? LIENS : {};
+  var R = typeof REGLAGES === "object" ? REGLAGES : {};
   function propre(v) { return (v || "").trim(); }
 
+  /* Liens */
   document.querySelectorAll("[data-lien]").forEach(function (el) {
     var cle = el.getAttribute("data-lien");
     var v = propre(L[cle]);
@@ -204,7 +265,7 @@ footer a{color:var(--vert);font-weight:500}
         if (lie) document.querySelectorAll(lie).forEach(function (x) { x.remove(); });
         el.remove();
       } else {
-        el.removeAttribute("href");          // carte visible, non cliquable
+        el.removeAttribute("href");
         el.classList.add("inactive");
       }
       return;
@@ -219,6 +280,9 @@ footer a{color:var(--vert);font-weight:500}
     }
   });
 
+  var nav = document.querySelector(".reseaux");
+  if (nav && !nav.children.length) nav.remove();
+
   var p = propre(L.pseudo).replace(/^@/, "");
   var lienPseudo = document.getElementById("pseudo");
   if (p) {
@@ -228,9 +292,34 @@ footer a{color:var(--vert);font-weight:500}
     else lienPseudo.removeAttribute("href");
     lienPseudo.hidden = false;
   }
-  var nav = document.querySelector(".reseaux");
-  if (nav && !nav.children.length) nav.remove();
   document.getElementById("annee").textContent = new Date().getFullYear();
+
+  /* Thème clair / sombre */
+  var racine = document.documentElement;
+  var bouton = document.getElementById("theme");
+  var requete = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+  function themeActuel() {
+    var t = racine.getAttribute("data-theme");
+    if (t === "clair" || t === "sombre") return t;
+    return requete && requete.matches ? "clair" : "sombre";
+  }
+  function majBouton() {
+    var t = themeActuel();
+    bouton.setAttribute("data-mode", t);
+    bouton.setAttribute("aria-label", t === "clair" ? "Passer au thème sombre" : "Passer au thème clair");
+  }
+  if (R.boutonTheme === false) {
+    bouton.remove();
+  } else {
+    bouton.addEventListener("click", function () {
+      var nouveau = themeActuel() === "clair" ? "sombre" : "clair";
+      racine.setAttribute("data-theme", nouveau);
+      try { localStorage.setItem("theme", nouveau); } catch (e) {}
+      majBouton();
+    });
+    if (requete && requete.addEventListener) requete.addEventListener("change", majBouton);
+    majBouton();
+  }
 })();
 </script>
 </body>
